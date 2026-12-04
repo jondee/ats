@@ -5,8 +5,8 @@
 <section class="hero slim">
   <span class="blob a"></span><span class="blob b"></span>
   <div class="inner"><div>
-    <h1>{% if result.ok %}Your documents are <em>ready</em>{% else %}Something went <em>wrong</em>{% endif %}</h1>
-    <p class="lead" style="margin:0">{% if result.ok %}Review the score, the changes and the previews below.{% else %}Nothing was saved.{% endif %}</p>
+    <h1>{% if result.ok %}Your previews are <em>ready</em>{% else %}Something went <em>wrong</em>{% endif %}</h1>
+    <p class="lead" style="margin:0">{% if result.ok %}Review the score, changes and previews below. Nothing is saved to the server.{% else %}No documents were generated.{% endif %}</p>
   </div></div>
 </section>
 {% endblock %}
@@ -15,10 +15,7 @@
 <main class="lift">
   {% if not result.ok %}
     <div class="panel">
-      <div class="alert">
-        {{ result.error or "Something went wrong." }}
-        No PDF was saved, to avoid producing a broken placeholder file.
-      </div>
+      <div class="alert">{{ result.error or "Something went wrong." }}</div>
       {% if result.raw_text %}
         <div class="section">
           <h3><span class="dot"></span>Raw model response (first part)</h3>
@@ -43,7 +40,6 @@
         <div class="result-meta">
           <h2>{{ result.company_name }}</h2>
           <div class="badges">
-            <span class="badge user">👤 {{ user }}</span>
             <span class="badge">{{ model }}</span>
             {% if result.test_mode %}<span class="badge mock">Test mode</span>{% endif %}
             {% if result.retried %}<span class="badge retry">Retried once</span>{% endif %}
@@ -55,21 +51,7 @@
           </div>
         </div>
       </div>
-
-      {% if render_error %}
-        <div class="alert" style="margin-top:20px">Some files could not be rendered: {{ render_error }}</div>
-      {% endif %}
-      {% if resume_pdf or resume_docx or letter_pdf or letter_docx %}
-        <div class="dl-row">
-          {% if resume_pdf %}<a class="dl solid" href="{{ url_for('download', user=user, filename=resume_pdf) }}">↓ Resume PDF</a>{% endif %}
-          {% if resume_docx %}<a class="dl" href="{{ url_for('download', user=user, filename=resume_docx) }}">↓ Resume Word</a>{% endif %}
-          {% if letter_pdf %}<a class="dl solid" href="{{ url_for('download', user=user, filename=letter_pdf) }}">↓ Cover letter PDF</a>{% endif %}
-          {% if letter_docx %}<a class="dl" href="{{ url_for('download', user=user, filename=letter_docx) }}">↓ Cover letter Word</a>{% endif %}
-          {% if resume_pdf %}<a class="dl" href="{{ url_for('view_file', user=user, filename=resume_pdf) }}" target="_blank">Open resume</a>{% endif %}
-          {% if letter_pdf %}<a class="dl" href="{{ url_for('view_file', user=user, filename=letter_pdf) }}" target="_blank">Open letter</a>{% endif %}
-        </div>
-        <p class="hint">Saved in output/{{ user|lower }}/</p>
-      {% endif %}
+      <p class="hint" style="margin-top:18px">These previews are temporary and will not be saved.</p>
     </div>
 
     {% if result.research %}

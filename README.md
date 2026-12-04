@@ -2,8 +2,8 @@
 
 Web UI wrapper around the resume/cover-letter tailoring script. Paste a job
 posting and a resume, and it uses Claude (with web search) to research the
-company, run a Jobscan-style gap analysis, rewrite both documents, and render
-them to PDF and Word (.docx).
+company, run a Jobscan-style gap analysis, and rewrite both documents. Results
+are displayed as temporary in-browser previews; generated files are not saved.
 
 ## Run with Docker
 
@@ -14,9 +14,6 @@ docker compose up --build
 
 Open http://localhost:8080
 
-Generated files are written to `./output` on the host. Each run produces both
-a PDF and a Word (.docx) version of the resume and the cover letter.
-
 ## Run without Docker
 
 ```bash
@@ -24,13 +21,6 @@ pip install -r requirements.txt        # needs Pango/Cairo installed for WeasyPr
 export ANTHROPIC_API_KEY=sk-ant-...
 python app.py                          # http://localhost:8080
 ```
-
-## Users and output folders
-
-Pick **Tolu**, **Chika** or **Guest** from the User dropdown. Files are saved to
-`output/<name>/` (for example `output/tolu/Resume_Acme.pdf`). The **My files**
-page lists and downloads each user's documents. Change the names with
-`ATS_USERS="Tolu,Chika,Guest,Ada"` (env var or docker-compose).
 
 ## Models
 
@@ -49,3 +39,5 @@ cost estimate.
   match is below the threshold, so it can take a minute or two.
 - Resume upload accepts text-based PDFs only. Scanned/image PDFs have no
   extractable text; paste the text instead.
+- Resume and cover-letter previews are returned in the result page only. The
+  application does not create or retain PDF, DOCX, or other output files.

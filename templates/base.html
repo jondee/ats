@@ -20,7 +20,6 @@
       </a>
       <nav class="topnav">
         <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint == 'index' }}">New</a>
-        <a href="{{ url_for('files', user=user or users[0]) }}" id="nav-files" class="{{ 'on' if request.endpoint == 'files' }}">My files</a>
       </nav>
     </div>
   </header>
@@ -28,7 +27,7 @@
   {% block hero %}{% endblock %}
   {% block content %}{% endblock %}
 
-  <footer class="foot">Generated documents are saved per user in <code>output/&lt;username&gt;/</code></footer>
+  <footer class="foot">Generated results are displayed in your browser and are not saved.</footer>
   {% block scripts %}{% endblock %}
 </body>
 </html>

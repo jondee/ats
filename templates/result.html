@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Result · ATS Resume Optimizer{% endblock %}
+
+{% block hero %}
+<section class="hero slim">
+  <span class="blob a"></span><span class="blob b"></span>
+  <div class="inner"><div>
+    <h1>{% if result.ok %}Your documents are <em>ready</em>{% else %}Something went <em>wrong</em>{% endif %}</h1>
+    <p class="lead" style="margin:0">{% if result.ok %}Review the score, the changes and the previews below.{% else %}Nothing was saved.{% endif %}</p>
+  </div></div>
+</section>
+{% endblock %}
+
+{% block content %}
+<main class="lift">
+  {% if not result.ok %}
+    <div class="panel">
+      <div class="alert">
+        {{ result.error or "Something went wrong." }}
+        No PDF was saved, to avoid producing a broken placeholder file.
+      </div>
+      {% if result.raw_text %}
+        <div class="section">
+          <h3><span class="dot"></span>Raw model response (first part)</h3>
+          <div class="body">{{ result.raw_text[:2000] }}</div>
+        </div>
+      {% endif %}
+      <a class="back" href="{{ url_for('index') }}">← Back</a>
+    </div>
+  {% else %}
+
+    {% set pct = result.ats_score if result.ats_score is not none else 0 %}
+    {% set ring = 'var(--good)' if pct >= 80 else ('var(--warn)' if pct >= 60 else 'var(--bad)') %}
+
+    <div class="panel">
+      <div class="result-head">
+        <div class="score" style="--pct: {{ pct }}; --ring: {{ ring }};">
+          <div>
+            <div class="num">{{ result.ats_score if result.ats_score is not none else '—' }}</div>
+            <div class="lab">ATS MATCH</div>
+          </div>
+        </div>
+        <div class="result-meta">
+          <h2>{{ result.company_name }}</h2>
+          <div class="badges">
+            <span class="badge user">👤 {{ user }}</span>
+            <span class="badge">{{ model }}</span>
+            {% if result.test_mode %}<span class="badge mock">Test mode</span>{% endif %}
+            {% if result.retried %}<span class="badge retry">Retried once</span>{% endif %}
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="k">Input tokens</div><div class="v">{{ '{:,}'.format(result.input_tokens) }}</div></div>
+            <div class="stat"><div class="k">Output tokens</div><div class="v">{{ '{:,}'.format(result.output_tokens) }}</div></div>
+            <div class="stat"><div class="k">Est. cost</div><div class="v">${{ '%.4f'|format(result.cost) }}</div></div>
+          </div>
+        </div>
+      </div>
+
+      {% if render_error %}
+        <div class="alert" style="margin-top:20px">Some files could not be rendered: {{ render_error }}</div>
+      {% endif %}
+      {% if resume_pdf or resume_docx or letter_pdf or letter_docx %}
+        <div class="dl-row">
+          {% if resume_pdf %}<a class="dl solid" href="{{ url_for('download', user=user, filename=resume_pdf) }}">↓ Resume PDF</a>{% endif %}
+          {% if resume_docx %}<a class="dl" href="{{ url_for('download', user=user, filename=resume_docx) }}">↓ Resume Word</a>{% endif %}
+          {% if letter_pdf %}<a class="dl solid" href="{{ url_for('download', user=user, filename=letter_pdf) }}">↓ Cover letter PDF</a>{% endif %}
+          {% if letter_docx %}<a class="dl" href="{{ url_for('download', user=user, filename=letter_docx) }}">↓ Cover letter Word</a>{% endif %}
+          {% if resume_pdf %}<a class="dl" href="{{ url_for('view_file', user=user, filename=resume_pdf) }}" target="_blank">Open resume</a>{% endif %}
+          {% if letter_pdf %}<a class="dl" href="{{ url_for('view_file', user=user, filename=letter_pdf) }}" target="_blank">Open letter</a>{% endif %}
+        </div>
+        <p class="hint">Saved in output/{{ user|lower }}/</p>
+      {% endif %}
+    </div>
+
+    {% if result.research %}
+    <div class="panel section"><h3><span class="dot"></span>Company research</h3><div class="body">{{ result.research }}</div></div>
+    {% endif %}
+    {% if result.gap %}
+    <div class="panel section gap"><h3><span class="dot"></span>Gap analysis (before rewrite)</h3><div class="body">{{ result.gap }}</div></div>
+    {% endif %}
+    {% if result.red_flags %}
+    <div class="panel section flag"><h3><span class="dot"></span>Red flags</h3><div class="body">{{ result.red_flags }}</div></div>
+    {% endif %}
+    {% if result.highlights %}
+    <div class="panel section win"><h3><span class="dot"></span>What changed</h3><div class="body">{{ result.highlights }}</div></div>
+    {% endif %}
+
+    <div class="panel section">
+      <h3><span class="dot"></span>Previews</h3>
+      <div class="preview-grid">
+        <div>
+          <p class="cap">Resume</p>
+          <iframe srcdoc="{{ result.res_html | e }}" title="Resume preview"></iframe>
+        </div>
+        <div>
+          <p class="cap">Cover letter</p>
+          <iframe srcdoc="{{ result.let_html | e }}" title="Cover letter preview"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <a class="back" href="{{ url_for('index') }}">← Tailor another posting</a>
+  {% endif %}
+</main>
+{% endblock %}

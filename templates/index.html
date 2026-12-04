@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<section class="hero">
+  <span class="blob a"></span><span class="blob b"></span>
+  <div class="inner">
+    <div>
+      <h1>Land more interviews with a resume <em>tailored</em> to every posting.</h1>
+      <p class="lead">Paste a job description and your master resume. Claude researches the company, scores the match, and rewrites your resume and cover letter.</p>
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Company research</span>
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 6 7l3 3 5-6"/></svg>ATS gap analysis</span>
+        <span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h6l3 3v9H4z"/></svg>PDF + Word</span>
+      </div>
+    </div>
+    <svg class="hero-art" viewBox="0 0 420 340" fill="none" aria-hidden="true">
+      <g class="float">
+        <rect x="40" y="50" width="190" height="240" rx="16" fill="#fff" fill-opacity=".96"/>
+        <rect x="62" y="76" width="64" height="9" rx="4.5" fill="#6366f1"/>
+        <rect x="62" y="98" width="146" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="114" width="120" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="140" width="52" height="8" rx="4" fill="#a5b4fc"/>
+        <rect x="62" y="160" width="146" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="176" width="132" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="192" width="100" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="220" width="52" height="8" rx="4" fill="#a5b4fc"/>
+        <rect x="62" y="240" width="140" height="6" rx="3" fill="#e2e8f0"/>
+        <rect x="62" y="256" width="110" height="6" rx="3" fill="#e2e8f0"/>
+      </g>
+      <g class="float d2">
+        <rect x="170" y="24" width="190" height="240" rx="16" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/>
+        <rect x="192" y="50" width="64" height="9" rx="4.5" fill="#fff" fill-opacity=".7"/>
+        <rect x="192" y="72" width="146" height="6" rx="3" fill="#fff" fill-opacity=".3"/>
+        <rect x="192" y="88" width="120" height="6" rx="3" fill="#fff" fill-opacity=".3"/>
+        <rect x="192" y="104" width="136" height="6" rx="3" fill="#fff" fill-opacity=".3"/>
+      </g>
+      <g class="float d3">
+        <circle cx="318" cy="240" r="52" fill="#0b1030" stroke="#fff" stroke-opacity=".2"/>
+        <circle cx="318" cy="240" r="40" stroke="#334155" stroke-width="9"/>
+        <circle cx="318" cy="240" r="40" stroke="url(#ring)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="30" transform="rotate(-90 318 240)"/>
+        <text x="318" y="248" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Inter, sans-serif">92</text>
+      </g>
+      <g class="float d2">
+        <circle cx="68" cy="302" r="18" fill="#10b981"/>
+        <path d="m60 302 6 6 11-12" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a5b4fc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    </svg>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<main class="lift">
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="{{ url_for('optimize') }}" enctype="multipart/form-data" id="form">
+
+    <div class="panel">
+      <h2 class="step-title"><span class="n">1</span>Who is this for?</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="user">User</label>
+          <div class="user-pick">
+            <div class="avatar" id="avatar">{{ (user or users[0])[0]|upper }}</div>
+            <select id="user" name="user">
+              {% for u in users %}<option value="{{ u }}" {{ 'selected' if u == user }}>{{ u }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="folder-note">Saved to: output/<span id="folder">{{ (user or users[0])|lower }}</span>/</div>
+        </div>
+        <div class="field">
+          <label for="model">Model</label>
+          {% set cur = model or default_model %}
+          {% set known = models|map(attribute='id')|list %}
+          <select id="model" name="model">
+            {% for m in models %}
+              <option value="{{ m.id }}" {{ 'selected' if cur == m.id }}>{{ m.label }}{% if m.tag %} · {{ m.tag }}{% endif %}</option>
+            {% endfor %}
+            <option value="custom" {{ 'selected' if cur not in known }}>Custom model ID…</option>
+          </select>
+          <div class="model-card" id="model-card">
+            <span class="tag" id="mc-tag"></span>
+            <div><div class="t" id="mc-text"></div><div class="price" id="mc-price"></div></div>
+          </div>
+          <input type="text" id="custom_model" name="custom_model" class="hidden" style="margin-top:10px"
+                 placeholder="e.g. claude-opus-5-5" value="{{ cur if cur not in known else '' }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="step-title"><span class="n">2</span>Job posting</h2>
+      <div class="field">
+        <label for="job_description">Job description</label>
+        <textarea id="job_description" name="job_description" rows="9"
+          placeholder="Paste the full job posting here.">{{ job_description or '' }}</textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="step-title"><span class="n">3</span>Your master resume</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Upload PDF</label>
+          <div class="drop" id="drop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <div class="big" id="drop-big">Drop your resume here</div>
+            <div class="sm" id="drop-sm">or click to browse · text-based PDFs only</div>
+            <input type="file" id="resume_pdf" name="resume_pdf" accept="application/pdf">
+          </div>
+        </div>
+        <div class="field">
+          <label for="resume_text">…or paste resume text</label>
+          <textarea id="resume_text" name="resume_text" rows="6"
+            placeholder="Optional. Used if no PDF is uploaded.">{{ resume_text or '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="step-title"><span class="n">4</span>Settings</h2>
+      <div class="row">
+        <div class="field">
+          <label for="min_score">Retry below score</label>
+          <input type="number" id="min_score" name="min_score" min="0" max="100" value="{{ min_score or default_min_score }}">
+          <div class="hint">One automatic retry if the self-scored match is under this.</div>
+        </div>
+        <div class="field">
+          <label for="api_key">Anthropic API key</label>
+          <input type="password" id="api_key" name="api_key" autocomplete="off"
+            placeholder="{% if default_key_present %}Using ANTHROPIC_API_KEY from the environment{% else %}sk-ant-…{% endif %}">
+          <div class="hint">{% if default_key_present %}A key is set in the container. Leave blank to use it.{% else %}No key in the environment. Paste one here, or set ANTHROPIC_API_KEY.{% endif %}</div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:18px">
+        <label class="switch">
+          <input type="checkbox" id="test_mode" name="test_mode">
+          <span class="track"></span>
+          <span class="lbl">Test mode · mock output, no API call, no cost</span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+          Generate tailored documents
+        </button>
+        <span class="hint">A real run uses web search and can take one to two minutes.</span>
+      </div>
+    </div>
+  </form>
+</main>
+
+<div id="overlay">
+  <div>
+    <div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div>
+    <h2>Tailoring your documents…</h2>
+    <ul id="steps">
+      <li>Researching the company</li>
+      <li>Analysing keyword gaps</li>
+      <li>Rewriting your resume</li>
+      <li>Drafting the cover letter</li>
+      <li>Rendering PDF and Word files</li>
+    </ul>
+    <p class="small">This can take a minute or two. Keep this tab open.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const MODELS = {{ models|tojson }};
+  const $ = id => document.getElementById(id);
+  const AV = ['#6366f1,#06b6d4', '#ec4899,#f59e0b', '#10b981,#06b6d4', '#8b5cf6,#ec4899'];
+
+  // --- user picker: avatar, folder preview, remembered choice ---
+  function setUser(u) {
+    $('avatar').textContent = u.charAt(0).toUpperCase();
+    $('folder').textContent = u.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    const i = $('user').selectedIndex % AV.length;
+    $('avatar').style.background = 'linear-gradient(135deg,' + AV[i] + ')';
+    $('nav-files').href = "{{ url_for('files') }}?user=" + encodeURIComponent(u);
+    try { localStorage.setItem('ats_user', u); } catch (e) {}
+  }
+  try {
+    const saved = localStorage.getItem('ats_user');
+    if (saved && [...$('user').options].some(o => o.value === saved)) $('user').value = saved;
+  } catch (e) {}
+  $('user').addEventListener('change', e => setUser(e.target.value));
+  setUser($('user').value);
+
+  // --- model card ---
+  function showModel() {
+    const v = $('model').value, m = MODELS.find(x => x.id === v);
+    $('custom_model').classList.toggle('hidden', v !== 'custom');
+    $('model-card').classList.toggle('hidden', v === 'custom');
+    if (!m) return;
+    $('mc-tag').textContent = m.tag;
+    $('mc-text').textContent = m.blurb;
+    $('mc-price').textContent = '$' + m.in + ' in / $' + m.out + ' out per million tokens' + (m.long_in ? ' (higher above 100k input)' : '');
+  }
+  $('model').addEventListener('change', showModel);
+  showModel();
+
+  // --- drag and drop ---
+  const drop = $('drop'), file = $('resume_pdf');
+  function fileChosen() {
+    if (file.files.length) {
+      drop.classList.add('has');
+      $('drop-big').textContent = file.files[0].name;
+      $('drop-sm').textContent = Math.max(1, Math.round(file.files[0].size / 1024)) + ' KB · ready';
+    }
+  }
+  file.addEventListener('change', fileChosen);
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, () => drop.classList.add('over')));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
+
+  // --- loading overlay with progress steps ---
+  $('form').addEventListener('submit', function () {
+    if ($('test_mode').checked) return;
+    $('overlay').classList.add('on');
+    const items = [...document.querySelectorAll('#steps li')];
+    let i = 0;
+    items[0].classList.add('on');
+    setInterval(() => {
+      if (i < items.length - 1) {
+        items[i].classList.replace('on', 'done');
+        items[++i].classList.add('on');
+      }
+    }, 14000);
+  });
+</script>
+{% endblock %}

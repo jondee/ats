@@ -1,0 +1,15 @@
+services:
+  ats-optimizer:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Set this in a .env file next to this compose file, or export it in your shell.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      # Names shown in the user dropdown. Each gets output/<lowercase name>/
+      - ATS_USERS=${ATS_USERS:-Tolu,Chika,Guest}
+    volumes:
+      # Generated files persist here on the host, one subfolder per user
+      # (./output/tolu, ./output/chika, ./output/guest).
+      - ./output:/app/output
+    restart: unless-stopped

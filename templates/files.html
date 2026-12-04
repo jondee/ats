@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My files · ATS Resume Optimizer{% endblock %}
+
+{% block hero %}
+<section class="hero slim">
+  <span class="blob a"></span><span class="blob b"></span>
+  <div class="inner"><div>
+    <h1>Saved <em>documents</em></h1>
+    <p class="lead" style="margin:0">Everything generated for {{ user }}, newest first.</p>
+  </div></div>
+</section>
+{% endblock %}
+
+{% block content %}
+<main class="lift">
+  <div class="panel">
+    <form class="files-bar" method="get" action="{{ url_for('files') }}">
+      <label for="u" style="margin:0">User</label>
+      <select id="u" name="user" onchange="this.form.submit()">
+        {% for u in users %}<option value="{{ u }}" {{ 'selected' if u == user }}>{{ u }}</option>{% endfor %}
+      </select>
+      <span class="hint" style="margin:0">output/{{ user|lower }}/</span>
+    </form>
+
+    {% if items %}
+      <div class="file-list">
+        {% for f in items %}
+          <div class="file">
+            <div class="ext {{ f.ext }}">{{ f.ext|upper }}</div>
+            <div class="meta">
+              <div class="name">{{ f.name }}</div>
+              <div class="sub">{{ f.kind }} · {{ f.size_kb }} KB · {{ f.when }}</div>
+            </div>
+            <div class="acts">
+              {% if f.ext == 'pdf' %}<a href="{{ url_for('view_file', user=user, filename=f.name) }}" target="_blank">Open</a>{% endif %}
+              <a href="{{ url_for('download', user=user, filename=f.name) }}">Download</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18a4 4 0 0 1 4-4h12l5 6h23a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/></svg>
+        <div>No documents yet for {{ user }}.</div>
+        <a class="back" href="{{ url_for('index') }}">Create the first one →</a>
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

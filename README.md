@@ -5,6 +5,8 @@ posting and a resume, and it uses Claude (with web search) to research the
 company, run a Jobscan-style gap analysis, and rewrite both documents. Results
 are displayed as temporary in-browser previews; generated files are not saved.
 
+<img width="904" height="738" alt="image" src="https://github.com/user-attachments/assets/f35dc8d0-f469-47d5-be0c-69b8d79a988d" />
+
 ## Run with Docker
 
 ```bash
